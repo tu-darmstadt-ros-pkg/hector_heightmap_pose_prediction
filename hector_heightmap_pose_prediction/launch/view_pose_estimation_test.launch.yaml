@@ -1,0 +1,35 @@
+launch:
+  - arg: { name: scenario }
+  - arg: { name: sleep, default: "0" }
+  - arg: { name: robot, default: jasmine_2018_ugv }
+  - arg: { name: dump_path, default: "" }
+
+  - node:
+      pkg: joint_state_publisher
+      exec: joint_state_publisher
+      name: joint_state_publisher
+
+  - node:
+      pkg: robot_state_publisher
+      exec: robot_state_publisher
+      name: robot_state_publisher
+      param:
+        - name: robot_description
+          value: $(command "cat $(find-pkg-share hector_heightmap_pose_prediction)/test/urdf/$(var robot).urdf")
+
+  - node:
+      pkg: rviz2
+      exec: rviz2
+      name: view_pose_prediction_test_rviz
+      args: -d $(find-pkg-share hector_heightmap_pose_prediction)/test/rviz/view_pose_estimation_test.rviz
+      output: log
+
+  - node:
+      pkg: hector_heightmap_pose_prediction
+      exec: view_heightmap_pose_prediction_test_node
+      name: view_heightmap_pose_prediction_test_node
+      output: screen
+      param:
+        - { name: scenario, value: $(var scenario) }
+        - { name: sleep, value: $(var sleep) }
+        - { name: dump_path, value: $(var dump_path) }
